@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volunteer Confirmation & MCP Workflow Architecture</title>
+<style>
+  body{margin:0;padding:12px;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#1a202c}
+  svg{display:block;width:100%;height:auto;max-width:1200px;margin:auto}
+  .box{fill:#f7fafc;stroke:#4a5568;stroke-width:1.5}
+  .data{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+  .ai{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+  .human{fill:#fffaf0;stroke:#c05621;stroke-width:2}
+  .cost{fill:#fff5f5;stroke:#c53030;stroke-width:3;stroke-dasharray:8 4}
+  .proof{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+  .note{fill:#fff;stroke:#6b46c1;stroke-dasharray:3 3}
+  .h{font-size:15px;font-weight:bold}
+  text{font-size:12.5px;fill:#1a202c}
+  .line{fill:none;stroke:#4a5568;stroke-width:2;marker-end:url(#a)}
+  .lbl{font-size:11.5px;font-weight:bold;fill:#4a5568}
+  @page{size:landscape;margin:8mm}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1200 880" xmlns="http://w3.org" role="img" aria-label="Volunteer signup, confirmation and reporting flow">
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0L10 5L0 10z" fill="#4a5568"/>
+  </marker>
+</defs>
+
+<text x="30" y="34" style="font-size:22px;font-weight:bold">Community Food Bank: one signup, one list, automatic reminders</text>
+<text x="30" y="58">Proposed system architecture. Follow ① to ⑦. ⚑ = human review gate.</text>
+
+<!-- Row A -->
+<rect class="box" x="30" y="80" width="240" height="140" rx="10"/>
+<text class="h" x="42" y="103">① Volunteer signs up</text>
+<text x="42" y="125">Single form, English / Spanish</text>
+<text x="42" y="143">Name, phone, email, shift date</text>
+<text x="42" y="161">Age group, language</text>
+<text x="42" y="179">Unchecked SMS opt-in box</text>
+<text x="42" y="197">Hosted via Google Apps Script</text>
+
+<rect class="box" x="330" y="80" width="240" height="140" rx="10"/>
+<text class="h" x="342" y="103">② Deterministic rule checks</text>
+<text x="342" y="125">Sort: 16+; age 14–15 needs</text>
+<text x="342" y="141">parental consent ⚑</text>
+<text x="342" y="159">Mobile pantry: 18+ only</text>
+<text x="342" y="177">Drop-off: 16+</text>
+<text x="342" y="195">Under 14: not accepted</text>
+<text x="342" y="213">Enforces shift capacity cap</text>
+
+<rect class="data" x="630" y="80" width="240" height="140" rx="10"/>
+<text class="h" x="642" y="103">③ Airtable: single source</text>
+<text x="642" y="125">Volunteers: Name / Phone /</text>
+<text x="642" y="141">Routes + email, age group,</text>
+<text x="642" y="157">language, consent, waiver</text>
+<text x="642" y="179">Shifts: date, capacity</text>
+<text x="642" y="197">Signups: status, reply, attended</text>
+
+<rect class="data" x="930" y="80" width="240" height="140" rx="10"/>
+<text class="h" x="942" y="103">Leadership dashboard</text>
+<text x="942" y="128">Weekly, by shift:</text>
+<text x="942" y="148">Signed up / capacity</text>
+<text x="942" y="166">Confirmed</text>
+<text x="942" y="184">Attended / no-show</text>
+<text x="942" y="204">Aggregated totals (no PII)</text>
+
+<path class="line" d="M270 150H330"/>
+<path class="line" d="M570 150H630"/>
+<path class="line" d="M870 150H930"/>
+
+<!-- Row B -->
+<rect class="human" x="30" y="270" width="240" height="130" rx="10"/>
+<text class="h" x="42" y="293">⚑ Weather cancellation</text>
+<text x="42" y="317">Ops Lead decides by 6 AM</text>
+<text x="42" y="337">Shift marked "Cancelled"</text>
+<text x="42" y="357">Halts pending reminders &amp;</text>
+<text x="42" y="375">sends cancellation notice</text>
+
+<rect class="human" x="330" y="270" width="240" height="130" rx="10"/>
+<text class="h" x="342" y="293">⚑ Coordinator review queue</text>
+<text x="342" y="315">Age 14–15 / parental consent</text>
+<text x="342" y="333">Unclear or missing replies</text>
+<text x="342" y="351">Failed messages, duplicates</text>
+<text x="342" y="369">Group requests (by email)</text>
+<text x="342" y="387">Approves reminder templates</text>
+
+<rect class="ai" x="630" y="270" width="240" height="130" rx="10"/>
+<text class="h" x="642" y="293">Claude + MCP (Team plan)</text>
+<text x="642" y="315">Weekly pre-shift check:</text>
+<text x="642" y="333">• Validates signups against</text>
+<text x="642" y="349">  handbook rules</text>
+<text x="642" y="367">• Drafts bilingual reminders</text>
+<text x="642" y="385">Drafts only; never auto-sends</text>
+
+<rect class="note" x="930" y="270" width="240" height="130" rx="10"/>
+<text class="h" x="942" y="293">What is MCP?</text>
+<text x="942" y="317">Model Context Protocol: a</text>
+<text x="942" y="335">standard connector letting</text>
+<text x="942" y="353">Claude read/update Airtable</text>
+<text x="942" y="371">with scoped permissions and</text>
+<text x="942" y="389">zero manual copy-paste.</text>
+
+<path class="line" style="marker-start:url(#a);stroke:#6b46c1" d="M750 220V270"/>
+<text class="lbl" x="760" y="249">◀ MCP plugs in here</text>
+<path class="line" d="M450 220V270"/>
+<text class="lbl" x="460" y="249">exceptions</text>
+<path class="line" d="M630 335H570"/>
+<text class="lbl" x="580" y="327">drafts</text>
+
+<!-- Row C -->
+<rect class="box" x="30" y="460" width="240" height="130" rx="10"/>
+<text class="h" x="42" y="483">④ Night-before trigger</text>
+<text x="42" y="507">Mon, Wed, Fri evenings</text>
+<text x="42" y="527">Apps Script reads Airtable</text>
+<text x="42" y="547">Sends approved wording or</text>
+<text x="42" y="565">verified fallback template</text>
+
+<rect class="cost" x="330" y="460" width="240" height="130" rx="10"/>
+<text class="h" x="342" y="483" style="fill:#c53030">$ SMS: NEW VARIABLE SPEND</text>
+<text x="342" y="507">Requires ED budget sign-off</text>
+<text x="342" y="527">SMS gateway (e.g., Twilio)</text>
+<text x="342" y="547">Per-message usage + carrier</text>
+<text x="342" y="565">number/registration fees</text>
+
+<rect class="box" x="630" y="460" width="240" height="130" rx="10"/>
+<text class="h" x="642" y="483">Gmail fallback ($0 added)</text>
+<text x="642" y="507">Used if no SMS consent,</text>
+<text x="642" y="527">opted out, or text fails</text>
+<text x="642" y="547">Existing Google Workspace</text>
+
+<rect class="box" x="930" y="460" width="240" height="130" rx="10"/>
+<text class="h" x="942" y="483">Volunteer gets reminder</text>
+<text x="942" y="507">Shift, time, location</text>
+<text x="942" y="527">In preferred language (EN/ES)</text>
+<text x="942" y="547">"Reply YES or NO"</text>
+<text x="942" y="565">Waiver signed on arrival</text>
+
+<path class="line" d="M390 400V425H180V460"/>
+<text class="lbl" x="190" y="418">approved wording</text>
+<path class="line" d="M90 400V460"/>
+<path class="line" d="M270 525H330"/>
+<path class="line" d="M480 460V438H1020V460"/>
+<path class="line" d="M150 590V615H750V590"/>
+<text class="lbl" x="340" y="632">email route</text>
+<path class="line" d="M870 525H930"/>
+
+<!-- Row D, right to left -->
+<rect class="box" x="930" y="660" width="240" height="130" rx="10"/>
+<text class="h" x="942" y="683">⑤ Two-way reply</text>
+<text x="942" y="707">YES → Confirmed</text>
+<text x="942" y="727">NO → Cancelled, spot reopens</text>
+<text x="942" y="747">STOP → opt-out recorded</text>
+<text x="942" y="767">Unclear → ⚑ Coordinator</text>
+
+<rect class="data" x="630" y="660" width="240" height="130" rx="10"/>
+<text class="h" x="642" y="683">Airtable updates</text>
+<text x="642" y="707">Same roster as ③</text>
+<text x="642" y="727">SMS replies logged via webhook</text>
+<text x="642" y="747">No reply → ⚑ Coordinator</text>
+<text x="642" y="767">Email replies logged manually</text>
+
+<rect class="human" x="330" y="660" width="240" height="130" rx="10"/>
+<text class="h" x="342" y="683">⑥ ⚑ Attendance check-off</text>
+<text x="342" y="707">Shift lead records</text>
+<text x="342" y="727">Attended / No-show</text>
+<text x="342" y="747">Verifies waiver signed</text>
+<text x="342" y="767">Unmarked != no-show</text>
+
+<rect class="proof" x="30" y="660" width="240" height="130" rx="10"/>
+<text class="h" x="42" y="683">⑦ Monday 8 AM Slack</text>
+<text x="42" y="707">"Proof it worked" digest:</text>
+<text x="42" y="727">Reminders due / sent / failed</text>
+<text x="42" y="747">Yes / no / no-reply counts</text>
+<text x="42" y="767">Attended / no-show metrics</text>
+
+<path class="line" d="M1050 590V660"/>
+<path class="line" d="M930 725H870"/>
+<path class="line" d="M630 725H570"/>
+<path class="line" d="M330 725H270"/>
+
+<!-- Legend -->
+<text class="h" x="30" y="832">Legend</text>
+<rect class="box" x="100" y="819" width="22" height="16"/><text x="128" y="832">Automated step</text>
+<rect class="data" x="260" y="819" width="22" height="16"/><text x="288" y="832">Airtable data</text>
+<rect class="ai" x="395" y="819" width="22" height="16"/><text x="423" y="832">Claude + MCP</text>
+<rect class="human" x="535" y="819" width="22" height="16"/><text x="563" y="832">⚑ Human review gate</text>
+<rect class="cost" x="720" y="819" width="22" height="16"/><text x="748" y="832">New variable spend</text>
+<rect class="proof" x="895" y="819" width="22" height="16"/><text x="923" y="832">Monday proof</text>
+<text x="30" y="862">Pre-build checks: Airtable plan automation limits, Claude MCP Airtable connector, Apps Script triggers, SMS quote.</text>
+</svg>
+</body>
+</html>
